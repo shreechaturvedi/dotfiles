@@ -1,5 +1,7 @@
 if (( ${+commands[dircolors]} )); then
   eval "$(dircolors -b)"
+elif (( ${+commands[gdircolors]} )); then
+  eval "$(gdircolors -b)"
 fi
 
 if (( ${+commands[batcat]} )) && (( ! ${+commands[bat]} )); then

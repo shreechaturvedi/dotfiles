@@ -1,3 +1,6 @@
+# keep the first occurrence only, so re-prepending a dir moves it to the front
+typeset -gU PATH path FPATH fpath
+
 export XDG_CONFIG_HOME="${XDG_CONFIG_HOME:-$HOME/.config}"
 export XDG_CACHE_HOME="${XDG_CACHE_HOME:-$HOME/.cache}"
 export XDG_DATA_HOME="${XDG_DATA_HOME:-$HOME/.local/share}"
