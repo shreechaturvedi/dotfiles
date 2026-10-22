@@ -43,7 +43,7 @@ vim.opt.ruler = false
 
 vim.opt.splitright = true
 vim.opt.splitbelow = true
-vim.opt.wrap = false
+vim.opt.wrap = true
 vim.opt.scrolloff = 4
 vim.opt.sidescrolloff = 8
 vim.opt.fillchars = { eob = " ", vert = "│" }
