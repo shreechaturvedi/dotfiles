@@ -61,7 +61,6 @@ function M.open()
   vim.bo[buf].filetype = "dashboard"
   vim.bo[buf].swapfile = false
   vim.bo[buf].modifiable = true
-  vim.keymap.set("n", "q", KEYS[5][3], { buffer = buf, nowait = true, silent = true })
   for _, item in ipairs(KEYS) do
     vim.keymap.set("n", item[1], item[3], { buffer = buf, nowait = true, silent = true })
   end

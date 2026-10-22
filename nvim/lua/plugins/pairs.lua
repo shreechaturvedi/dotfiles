@@ -10,9 +10,7 @@ return {
     disable_filetype = {
       "dashboard",
       "fzf",
-      "TelescopePrompt",
       "neo-tree",
-      "oil",
     },
   },
 }

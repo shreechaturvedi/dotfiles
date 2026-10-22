@@ -30,17 +30,10 @@ vim.api.nvim_create_autocmd("CursorHold", {
     if float_win and vim.api.nvim_win_is_valid(float_win) then
       return
     end
+    -- Everything else comes from the float config above; width tracks resizes.
     local _, winid = vim.diagnostic.open_float({
       scope = "cursor",
-      focusable = false,
-      header = "",
-      prefix = "",
-      suffix = "",
-      source = "if_many",
-      border = "none",
-      wrap = true,
       max_width = math.min(80, vim.o.columns - 8),
-      max_height = 6,
     })
     if winid then
       vim.wo[winid].wrap = true

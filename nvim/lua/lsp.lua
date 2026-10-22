@@ -142,28 +142,17 @@ local function start_basedpyright(buf)
   })
 end
 
-local group = vim.api.nvim_create_augroup("LspStart", { clear = true })
+local servers = {
+  c = start_clangd,
+  cpp = start_clangd,
+  lua = start_lua_ls,
+  python = start_basedpyright,
+}
 
 vim.api.nvim_create_autocmd("FileType", {
-  group = group,
-  pattern = "python",
+  group = vim.api.nvim_create_augroup("LspStart", { clear = true }),
+  pattern = vim.tbl_keys(servers),
   callback = function(ev)
-    start_basedpyright(ev.buf)
-  end,
-})
-
-vim.api.nvim_create_autocmd("FileType", {
-  group = group,
-  pattern = { "c", "cpp" },
-  callback = function(ev)
-    start_clangd(ev.buf)
-  end,
-})
-
-vim.api.nvim_create_autocmd("FileType", {
-  group = group,
-  pattern = "lua",
-  callback = function(ev)
-    start_lua_ls(ev.buf)
+    servers[ev.match](ev.buf)
   end,
 })

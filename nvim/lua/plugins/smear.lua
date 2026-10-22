@@ -15,12 +15,15 @@ return {
   config = function(_, opts)
     require("smear_cursor").setup(opts)
     -- Pause while the tmux pane is unfocused so timers don't pile up.
+    local group = vim.api.nvim_create_augroup("SmearFocus", { clear = true })
     vim.api.nvim_create_autocmd("FocusLost", {
+      group = group,
       callback = function()
         require("smear_cursor").enabled = false
       end,
     })
     vim.api.nvim_create_autocmd("FocusGained", {
+      group = group,
       callback = function()
         require("smear_cursor").enabled = true
       end,
