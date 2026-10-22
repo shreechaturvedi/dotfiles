@@ -41,3 +41,13 @@ require("lazy").setup({
 require("lsp")
 require("diagnostics")
 require("dashboard")
+
+-- Re-run the modules that are safe to source twice. Plugins (lazy.nvim) and the
+-- dashboard still need a restart; running LSP servers keep their old settings.
+vim.api.nvim_create_user_command("Reload", function()
+  for _, m in ipairs({ "options", "colors", "keymaps", "statusline", "lsp", "diagnostics" }) do
+    package.loaded[m] = nil
+    require(m)
+  end
+  vim.notify("config reloaded")
+end, { desc = "Reload nvim config" })
