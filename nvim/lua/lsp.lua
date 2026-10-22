@@ -107,7 +107,53 @@ local function start_lua_ls(buf)
   })
 end
 
+-- Most Python here lives inside big repos (foundationdb, fdb-joshua) without its
+-- own project file, so root at the repo and make the `fdb` bindings importable.
+local function start_basedpyright(buf)
+  if vim.fn.executable("basedpyright-langserver") ~= 1 then
+    return
+  end
+  local root = root_dir(buf, { { "pyrightconfig.json" }, { ".git" }, { "pyproject.toml", "setup.py" } })
+  local function first(dirs, probe)
+    for _, dir in ipairs(dirs) do
+      if vim.uv.fs_stat(dir .. probe) then
+        return dir
+      end
+    end
+  end
+  local fdb = first({ root .. "/bindings/python", vim.env.HOME .. "/src/foundationdb/bindings/python" }, "/fdb")
+  local venv = first({ root .. "/.venv", root .. "/venv" }, "/bin/python")
+  vim.lsp.start({
+    name = "basedpyright",
+    cmd = { "basedpyright-langserver", "--stdio" },
+    root_dir = root,
+    capabilities = caps(),
+    settings = {
+      python = { pythonPath = venv and venv .. "/bin/python" },
+      basedpyright = {
+        analysis = {
+          -- "recommended" (the default) buries untyped legacy scripts in warnings.
+          typeCheckingMode = "basic",
+          diagnosticMode = "openFilesOnly",
+          extraPaths = { fdb },
+        },
+      },
+    },
+  })
+end
+
+local group = vim.api.nvim_create_augroup("LspStart", { clear = true })
+
 vim.api.nvim_create_autocmd("FileType", {
+  group = group,
+  pattern = "python",
+  callback = function(ev)
+    start_basedpyright(ev.buf)
+  end,
+})
+
+vim.api.nvim_create_autocmd("FileType", {
+  group = group,
   pattern = { "c", "cpp" },
   callback = function(ev)
     start_clangd(ev.buf)
@@ -115,6 +161,7 @@ vim.api.nvim_create_autocmd("FileType", {
 })
 
 vim.api.nvim_create_autocmd("FileType", {
+  group = group,
   pattern = "lua",
   callback = function(ev)
     start_lua_ls(ev.buf)

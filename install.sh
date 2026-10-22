@@ -28,6 +28,11 @@ link zsh/conf "$CFG/zsh/conf"
 link zsh/.zshenv "$HOME/.zshenv"
 mkdir -p "${XDG_STATE_HOME:-$HOME/.local/state}/zsh" "${XDG_CACHE_HOME:-$HOME/.cache}/zsh"
 
+# Python LSP for nvim (lua/lsp.lua). The PyPI build bundles its own node.
+if command -v uv >/dev/null && ! command -v basedpyright-langserver >/dev/null; then
+  uv tool install basedpyright || echo "basedpyright install failed, continuing"
+fi
+
 if [[ ! -d "$DATA/zsh/plugins/fzf-tab" ]]; then
   git clone --depth 1 https://github.com/Aloxaf/fzf-tab "$DATA/zsh/plugins/fzf-tab"
 fi
