@@ -61,7 +61,27 @@ vim.opt.updatetime = 250
 vim.opt.timeoutlen = 400
 vim.opt.mouse = "a"
 vim.opt.clipboard = "unnamedplus"
-if vim.fn.has("mac") == 0 then
+if vim.fn.has("mac") == 0 and vim.fn.executable("wl-copy") == 0 then
+  -- No local clipboard (okteto pod): yanks also go to the Mac's clipboard via
+  -- OSC 52; p pastes the last yank (OSC 52 reads prompt or hang under tmux).
+  local osc52 = require("vim.ui.clipboard.osc52")
+  local last = { {}, "v" }
+  local function copy(reg)
+    local send = osc52.copy(reg)
+    return function(lines, regtype)
+      last = { lines, regtype }
+      send(lines, regtype)
+    end
+  end
+  local function paste()
+    return last
+  end
+  vim.g.clipboard = {
+    name = "osc52-copy",
+    copy = { ["+"] = copy("+"), ["*"] = copy("*") },
+    paste = { ["+"] = paste, ["*"] = paste },
+  }
+elseif vim.fn.has("mac") == 0 then
   -- wl-paste blocks forever on this compositor when the pane isn't focused.
   vim.g.clipboard = {
     name = "wl-copy-timeout",

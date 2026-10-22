@@ -14,8 +14,9 @@ done
 
 # Auto-attach to tmux for interactive terminal shells.
 # Guards: not already inside tmux, not a Claude Code tool shell, not over ssh,
-# and only when stdin/stdout are a real terminal.
-if [[ -o interactive && -z "$TMUX" && -z "$CLAUDECODE" && -z "$SSH_CONNECTION" && -t 0 && -t 1 ]] \
+# not in the okteto pod (already inside the Mac's tmux), and only when
+# stdin/stdout are a real terminal.
+if [[ -o interactive && -z "$TMUX" && -z "$CLAUDECODE" && -z "$SSH_CONNECTION" && -z "$OKTETO_NAMESPACE" && -t 0 && -t 1 ]] \
    && command -v tmux >/dev/null; then
   _tmux_free=$(tmux list-sessions -F "#{session_attached} #{session_name}" 2>/dev/null | awk '$1==0 {print $2; exit}')
   if [[ -n "$_tmux_free" ]]; then tmux attach -t "$_tmux_free"; else tmux new; fi
