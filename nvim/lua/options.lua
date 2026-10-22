@@ -79,12 +79,3 @@ end
 
 -- Block in normal, bar in insert, underline in replace (port of ~/.vimrc DECSCUSR)
 vim.opt.guicursor = "n-v-c-sm:block,i-ci-ve:ver25,r-cr-o:hor20"
-
-vim.diagnostic.config({
-  signs = false,
-  virtual_text = false,
-  underline = true,
-  update_in_insert = false,
-  severity_sort = true,
-  float = { border = "none", source = "if_many" },
-})
