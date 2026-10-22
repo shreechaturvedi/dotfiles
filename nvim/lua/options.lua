@@ -13,6 +13,22 @@ vim.opt.shiftround = true
 vim.opt.autoindent = true
 vim.opt.smartindent = true
 
+-- FoundationDB's .clang-format uses UseTab: ForIndentation.
+vim.api.nvim_create_autocmd("FileType", {
+  group = vim.api.nvim_create_augroup("FdbTabs", { clear = true }),
+  pattern = { "c", "cpp" },
+  callback = function(args)
+    local path = vim.api.nvim_buf_get_name(args.buf)
+    local src = vim.fn.expand("~/src/")
+    if vim.startswith(path, src .. "foundationdb/") or vim.startswith(path, src .. "fdb-") then
+      vim.bo[args.buf].expandtab = false
+      vim.bo[args.buf].tabstop = 4
+      vim.bo[args.buf].softtabstop = 4
+      vim.bo[args.buf].shiftwidth = 4
+    end
+  end,
+})
+
 vim.opt.number = true
 vim.opt.relativenumber = true
 vim.opt.numberwidth = 4
