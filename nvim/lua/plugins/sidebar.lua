@@ -40,7 +40,7 @@ return {
       },
       window = {
         position = "left",
-        width = 28,
+        width = 40,
         mappings = {
           ["l"] = "open",
           ["h"] = "close_node",
@@ -57,6 +57,19 @@ return {
         },
       },
       event_handlers = {
+        {
+          event = "after_render",
+          handler = function(state)
+            if not (state.winid and vim.api.nvim_win_is_valid(state.winid)) then
+              return
+            end
+            local width = 0
+            for _, line in ipairs(vim.api.nvim_buf_get_lines(state.bufnr, 0, -1, false)) do
+              width = math.max(width, vim.fn.strdisplaywidth(line))
+            end
+            vim.api.nvim_win_set_width(state.winid, math.min(math.max(width + 2, 24), 50))
+          end,
+        },
         {
           event = "file_open_requested",
           handler = function()
