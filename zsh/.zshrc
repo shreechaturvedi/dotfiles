@@ -1,3 +1,5 @@
+[[ -f ~/.zshrc.local ]] && source ~/.zshrc.local
+
 [[ -o interactive ]] || return 0
 
 setopt prompt_percent
