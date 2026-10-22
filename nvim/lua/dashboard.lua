@@ -36,7 +36,22 @@ function M.open()
   if vim.fn.argc() > 0 then
     return
   end
+  -- :restart drops file args, then restores the session over RPC.
+  if vim.v.startreason == "restart" then
+    return
+  end
   if #vim.api.nvim_list_uis() == 0 then
+    return
+  end
+  -- Only replace the empty startup buffer, never a file a session already opened.
+  local cur = vim.api.nvim_get_current_buf()
+  if vim.api.nvim_buf_get_name(cur) ~= "" or vim.bo[cur].modified or vim.api.nvim_buf_line_count(cur) > 1 then
+    return
+  end
+
+  local cube_ok, cube = pcall(require, "cube")
+  if not cube_ok then
+    vim.notify("cube module missing", vim.log.levels.WARN)
     return
   end
 
@@ -50,6 +65,17 @@ function M.open()
   for _, item in ipairs(KEYS) do
     vim.keymap.set("n", item[1], item[3], { buffer = buf, nowait = true, silent = true })
   end
+
+  local function close()
+    cube.stop()
+    vim.opt.showtabline = 2
+  end
+  -- Registered before the buffer is shown so leaving it at any point cleans up.
+  vim.api.nvim_create_autocmd({ "BufLeave", "BufWipeout", "VimLeavePre" }, {
+    buffer = buf,
+    once = true,
+    callback = close,
+  })
 
   vim.api.nvim_set_current_buf(buf)
   vim.opt_local.number = false
@@ -65,12 +91,6 @@ function M.open()
   local height = vim.api.nvim_win_get_height(win)
   local keys = build_keys(width)
   local top = math.max(1, math.floor((height - CUBE_H - #keys - 2) / 2))
-
-  local cube_ok, cube = pcall(require, "cube")
-  if not cube_ok then
-    vim.notify("cube module missing", vim.log.levels.WARN)
-    return
-  end
 
   local function paint(frame)
     if not vim.api.nvim_buf_is_valid(buf) then
@@ -100,14 +120,10 @@ function M.open()
     on_frame = paint,
   })
 
-  vim.api.nvim_create_autocmd({ "BufLeave", "BufWipeout", "VimLeavePre" }, {
-    buffer = buf,
-    once = true,
-    callback = function()
-      cube.stop()
-      vim.opt.showtabline = 2
-    end,
-  })
+  -- A session restore can replace the dashboard mid-setup (after close() already ran).
+  if not vim.api.nvim_buf_is_valid(buf) or vim.api.nvim_get_current_buf() ~= buf then
+    close()
+  end
 end
 
 vim.api.nvim_create_autocmd("VimEnter", {
