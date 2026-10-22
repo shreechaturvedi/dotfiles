@@ -13,6 +13,9 @@ for _brew in /opt/homebrew/bin/brew /usr/local/bin/brew; do
 done
 unset _brew
 
+# Homebrew python@3.11 as default python3/pip3 (ahead of brew's python@3.15)
+[[ -d /opt/homebrew/opt/python@3.11/libexec/bin ]] && export PATH="/opt/homebrew/opt/python@3.11/libexec/bin:$PATH"
+
 for _d in "$HOME/.bun/bin" "$HOME/bin" "$HOME/.local/bin"; do
   [[ -d $_d ]] && export PATH="$_d:$PATH"
 done
