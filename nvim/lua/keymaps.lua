@@ -2,11 +2,6 @@ local map = vim.keymap.set
 
 map("n", "<Esc>", "<cmd>nohlsearch<CR>")
 
-map("n", "<Tab>", "<cmd>BufferLineCycleNext<CR>", { desc = "Next buffer" })
-map("n", "<S-Tab>", "<cmd>BufferLineCyclePrev<CR>", { desc = "Prev buffer" })
--- Terminals send Tab and Ctrl-I as the same byte. kitty + tmux deliver Ctrl-I to
--- nvim as CSI-u instead (see tmux.conf User2); mapping it keeps jump-forward.
-map("n", "<C-i>", "<C-i>", { desc = "Jump forward" })
 map("n", "<leader>x", "<cmd>bdelete<CR>", { desc = "Close buffer" })
 
 map("n", "<leader>f", function()
