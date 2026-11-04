@@ -99,3 +99,25 @@ end
 
 -- Block in normal, bar in insert, underline in replace (port of ~/.vimrc DECSCUSR)
 vim.opt.guicursor = "n-v-c-sm:block,i-ci-ve:ver25,r-cr-o:hor20"
+
+-- :edit reuses an empty [No Name] buffer, but the dashboard hides it and neo-tree/
+-- fzf-lua open files with bufadd(), so it lingers in the bufferline. Wipe it once hidden.
+vim.api.nvim_create_autocmd("BufHidden", {
+  group = vim.api.nvim_create_augroup("WipeEmptyBuffer", { clear = true }),
+  callback = function(args)
+    -- A buffer can't be wiped from its own BufHidden, so defer.
+    vim.schedule(function()
+      if
+        vim.api.nvim_buf_is_valid(args.buf)
+        and vim.bo[args.buf].buflisted
+        and vim.api.nvim_buf_get_name(args.buf) == ""
+        and not vim.bo[args.buf].modified
+        and vim.api.nvim_buf_line_count(args.buf) == 1
+        and vim.api.nvim_buf_get_lines(args.buf, 0, 1, false)[1] == ""
+        and #vim.fn.win_findbuf(args.buf) == 0
+      then
+        vim.api.nvim_buf_delete(args.buf, {})
+      end
+    end)
+  end,
+})
