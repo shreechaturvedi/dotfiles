@@ -15,3 +15,8 @@ brew "coreutils"
 brew "zsh-autosuggestions"
 brew "zsh-syntax-highlighting"
 brew "uv"
+# Toolchains nvim's LSP setup needs: gopls loads Go modules with `go`, and
+# Mason installs Ruby servers with `gem` (macOS's Ruby 2.6 is too old).
+brew "go"
+brew "gopls"
+brew "ruby"

@@ -16,6 +16,10 @@ unset _brew
 # Homebrew python@3.11 as default python3/pip3 (ahead of brew's python@3.15)
 [[ -d /opt/homebrew/opt/python@3.11/libexec/bin ]] && export PATH="/opt/homebrew/opt/python@3.11/libexec/bin:$PATH"
 
+# Homebrew ruby (keg-only) ahead of macOS's 2.6, which is too old for ruby-lsp,
+# plus the dir where its `gem install` puts executables
+[[ -d /opt/homebrew/opt/ruby/bin ]] && export PATH="/opt/homebrew/opt/ruby/bin:/opt/homebrew/lib/ruby/gems/4.0.0/bin:$PATH"
+
 for _d in "$HOME/.bun/bin" "$HOME/bin" "$HOME/.local/bin"; do
   [[ -d $_d ]] && export PATH="$_d:$PATH"
 done
